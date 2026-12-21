@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#101827">
+<title>バドミントン・フットワークトレーナー</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 20px 14px 28px;
+    background: radial-gradient(circle at top, #24364b 0, #101827 55%, #0a101a 100%);
+    color: #f8fafc; font-family: system-ui, -apple-system, "Noto Sans JP", sans-serif;
+    display: flex; justify-content: center;
+  }
+  .app { width: min(100%, 520px); }
+  h1 { font-size: 21px; text-align: center; margin: 4px 0 5px; letter-spacing: .03em; }
+  .sub { text-align: center; color: #aebdce; font-size: 13px; margin: 0 0 20px; }
+  .court-wrap { background: #152536; border: 1px solid #496176; border-radius: 18px; padding: 14px; box-shadow: 0 16px 40px #0005; }
+  .court-label { text-align: center; color: #b8c9d9; font-size: 12px; margin: 0 0 9px; }
+  .net { height: 7px; border-top: 2px solid #dce8f2; border-bottom: 1px dashed #8fa5b9; margin-bottom: 9px; opacity: .9; }
+  .court {
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(105px, 1fr));
+    gap: 7px; padding: 7px; border: 2px solid #e3edf5; border-radius: 7px;
+    background: #237b61;
+  }
+  .zone {
+    border: 1px solid #b8e0cf; border-radius: 4px; background: #17684f;
+    color: #eafff5; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    min-height: 105px; transition: background .12s, box-shadow .12s, transform .12s;
+    font-weight: 700; font-size: 16px; cursor: default; position: relative;
+  }
+  .zone small { font-size: 12px; font-weight: 500; opacity: .85; margin-top: 5px; }
+  .zone.active {
+    background: #ffe45c; color: #18202a; border-color: #fff5b8;
+    box-shadow: inset 0 0 0 3px #fff7c2, 0 0 24px #ffe45c, 0 0 48px #ffe45c99;
+    transform: scale(.985);
+  }
+  .player { text-align: center; color: #9fb3c7; font-size: 12px; margin: 12px 0 0; }
+  .status { min-height: 36px; text-align: center; font-size: 20px; font-weight: 800; margin: 16px 0 12px; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button {
+    border: 0; border-radius: 12px; padding: 15px 10px; font-size: 16px; font-weight: 800;
+    color: #102033; background: #dce8f2; cursor: pointer; touch-action: manipulation;
+  }
+  button.primary { background: #54d6a5; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .settings { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 17px 0 0; color: #c7d4e0; font-size: 14px; }
+  select { background: #24364b; color: white; border: 1px solid #60758a; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+  .hint { color: #91a4b8; text-align: center; font-size: 12px; line-height: 1.6; margin: 15px 8px 0; }
+  .timer { text-align: center; color: #b8c9d9; font-size: 13px; margin-top: 8px; }
+  @media (max-height: 700px) { .court { grid-template-rows: repeat(3, minmax(78px, 1fr)); } .zone { min-height: 78px; } }
+</style>
+</head>
+<body>
+<main class="app">
+  <h1>バドミントン・フットワーク</h1>
+  <p class="sub">光ったエリアへ素早く動こう！</p>
+
+  <section class="court-wrap" aria-label="相手コート6エリア">
+    <p class="court-label">相手側コート</p>
+    <div class="net"></div>
+    <div class="court" id="court">
+      <div class="zone" data-zone="0">① 左・前<small>FRONT LEFT</small></div>
+      <div class="zone" data-zone="1">② 右・前<small>FRONT RIGHT</small></div>
+      <div class="zone" data-zone="2">③ 左・中央<small>MIDDLE LEFT</small></div>
+      <div class="zone" data-zone="3">④ 右・中央<small>MIDDLE RIGHT</small></div>
+      <div class="zone" data-zone="4">⑤ 左・後ろ<small>BACK LEFT</small></div>
+      <div class="zone" data-zone="5">⑥ 右・後ろ<small>BACK RIGHT</small></div>
+    </div>
+    <p class="player">↑ ネット　／　あなたの立ち位置は手前側 ↓</p>
+  </section>
+
+  <div class="status" id="status" aria-live="polite">準備OK</div>
+  <div class="timer" id="timer">経過時間：00:00</div>
+
+  <div class="controls">
+    <button class="primary" id="start">スタート</button>
+    <button id="stop" disabled>ストップ</button>
+  </div>
+  <div class="settings">
+    <label for="interval">点灯間隔</label>
+    <select id="interval">
+      <option value="1">1秒</option>
+      <option value="2">2秒</option>
+      <option value="3" selected>3秒</option>
+      <option value="4">4秒</option>
+      <option value="5">5秒</option>
+    </select>
+  </div>
+  <p class="hint">スタートすると6カ所のどこかがランダムに点灯します。<br>同じ場所が連続しないようにしています。</p>
+</main>
+<script>
+(() => {
+  const zones = [...document.querySelectorAll('.zone')];
+  const status = document.getElementById('status');
+  const timerLabel = document.getElementById('timer');
+  const startButton = document.getElementById('start');
+  const stopButton = document.getElementById('stop');
+  const intervalSelect = document.getElementById('interval');
+  let intervalId = null, clockId = null, previous = -1, startedAt = 0, elapsedBefore = 0;
+
+  function chooseZone() {
+    let next;
+    do { next = Math.floor(Math.random() * zones.length); } while (next === previous);
+    zones.forEach((zone, i) => zone.classList.toggle('active', i === next));
+    previous = next;
+    status.textContent = `エリア ${next + 1}！`;
+  }
+  function formatTime(ms) {
+    const total = Math.floor(ms / 1000);
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  }
+  function updateClock() {
+    timerLabel.textContent = `経過時間：${formatTime(elapsedBefore + (Date.now() - startedAt))}`;
+  }
+  function start() {
+    if (intervalId !== null) return;
+    startedAt = Date.now();
+    startButton.disabled = true;
+    stopButton.disabled = false;
+    intervalSelect.disabled = true;
+    chooseZone();
+    intervalId = setInterval(chooseZone, Number(intervalSelect.value) * 1000);
+    clockId = setInterval(updateClock, 200);
+  }
+  function stop() {
+    if (intervalId === null) return;
+    clearInterval(intervalId); clearInterval(clockId);
+    intervalId = null; clockId = null;
+    elapsedBefore += Date.now() - startedAt;
+    zones.forEach(zone => zone.classList.remove('active'));
+    status.textContent = '一時停止';
+    updateClock();
+    startButton.disabled = false;
+    stopButton.disabled = true;
+    intervalSelect.disabled = false;
+  }
+  startButton.addEventListener('click', start);
+  stopButton.addEventListener('click', stop);
+})();
+</script>
+</body>
+</html>
