@@ -9,6 +9,10 @@
 <style>
 * { box-sizing: border-box; }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   padding: 16px 12px 28px;
@@ -96,6 +100,7 @@ button {
   padding: 20px 12px;
   background: #1d2d42;
   border-radius: 14px;
+  scroll-margin-top: 10px;
 }
 
 .net-label,
@@ -385,7 +390,6 @@ function startTraining() {
 
   running = true;
 
-  // コート全体が画面の中央に来るように移動
   courtArea.scrollIntoView({
     behavior: "smooth",
     block: "center"
