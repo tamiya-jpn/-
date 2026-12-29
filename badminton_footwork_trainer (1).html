@@ -1,144 +1,460 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#101827">
-<title>バドミントン・フットワークトレーナー</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>バドミントン フットワークトレーナー</title>
+
 <style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; padding: 20px 14px 28px;
-    background: radial-gradient(circle at top, #24364b 0, #101827 55%, #0a101a 100%);
-    color: #f8fafc; font-family: system-ui, -apple-system, "Noto Sans JP", sans-serif;
-    display: flex; justify-content: center;
-  }
-  .app { width: min(100%, 520px); }
-  h1 { font-size: 21px; text-align: center; margin: 4px 0 5px; letter-spacing: .03em; }
-  .sub { text-align: center; color: #aebdce; font-size: 13px; margin: 0 0 20px; }
-  .court-wrap { background: #152536; border: 1px solid #496176; border-radius: 18px; padding: 14px; box-shadow: 0 16px 40px #0005; }
-  .court-label { text-align: center; color: #b8c9d9; font-size: 12px; margin: 0 0 9px; }
-  .net { height: 7px; border-top: 2px solid #dce8f2; border-bottom: 1px dashed #8fa5b9; margin-bottom: 9px; opacity: .9; }
-  .court {
-    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(105px, 1fr));
-    gap: 7px; padding: 7px; border: 2px solid #e3edf5; border-radius: 7px;
-    background: #237b61;
-  }
-  .zone {
-    border: 1px solid #b8e0cf; border-radius: 4px; background: #17684f;
-    color: #eafff5; display: flex; flex-direction: column; justify-content: center; align-items: center;
-    min-height: 105px; transition: background .12s, box-shadow .12s, transform .12s;
-    font-weight: 700; font-size: 16px; cursor: default; position: relative;
-  }
-  .zone small { font-size: 12px; font-weight: 500; opacity: .85; margin-top: 5px; }
-  .zone.active {
-    background: #ffe45c; color: #18202a; border-color: #fff5b8;
-    box-shadow: inset 0 0 0 3px #fff7c2, 0 0 24px #ffe45c, 0 0 48px #ffe45c99;
-    transform: scale(.985);
-  }
-  .player { text-align: center; color: #9fb3c7; font-size: 12px; margin: 12px 0 0; }
-  .status { min-height: 36px; text-align: center; font-size: 20px; font-weight: 800; margin: 16px 0 12px; }
-  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  button {
-    border: 0; border-radius: 12px; padding: 15px 10px; font-size: 16px; font-weight: 800;
-    color: #102033; background: #dce8f2; cursor: pointer; touch-action: manipulation;
-  }
-  button.primary { background: #54d6a5; }
-  button:disabled { opacity: .45; cursor: not-allowed; }
-  .settings { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 17px 0 0; color: #c7d4e0; font-size: 14px; }
-  select { background: #24364b; color: white; border: 1px solid #60758a; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
-  .hint { color: #91a4b8; text-align: center; font-size: 12px; line-height: 1.6; margin: 15px 8px 0; }
-  .timer { text-align: center; color: #b8c9d9; font-size: 13px; margin-top: 8px; }
-  @media (max-height: 700px) { .court { grid-template-rows: repeat(3, minmax(78px, 1fr)); } .zone { min-height: 78px; } }
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 16px 12px 28px;
+  background: #101b2b;
+  color: white;
+  font-family: sans-serif;
+  text-align: center;
+}
+
+h1 {
+  font-size: 21px;
+  margin: 8px 0;
+}
+
+.description {
+  color: #b9c8da;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.controls {
+  max-width: 440px;
+  margin: 0 auto 18px;
+  padding: 14px;
+  background: #1d2d42;
+  border-radius: 12px;
+}
+
+.control-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+select, button {
+  font-size: 16px;
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 15px;
+}
+
+select {
+  background: white;
+  color: #172438;
+}
+
+button {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#start {
+  background: #20bd78;
+  color: white;
+}
+
+#stop {
+  background: #e35b5b;
+  color: white;
+}
+
+#reset {
+  background: #526780;
+  color: white;
+}
+
+.status {
+  font-size: 14px;
+  color: #d6e3f2;
+}
+
+#timer {
+  font-size: 34px;
+  font-weight: bold;
+  margin: 8px 0;
+}
+
+.court-area {
+  width: 100%;
+  max-width: 440px;
+  margin: auto;
+  padding: 20px 12px;
+  background: #1d2d42;
+  border-radius: 14px;
+}
+
+.net-label,
+.baseline-label {
+  font-size: 13px;
+  color: #d6e3f2;
+  margin: 0 0 10px;
+}
+
+.baseline-label {
+  margin: 10px 0 0;
+}
+
+.court {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  margin: auto;
+  aspect-ratio: 0.91;
+  background: #218b70;
+  border: 3px solid white;
+  overflow: hidden;
+}
+
+/* 6エリア：左右2列×前中後3段 */
+.zones {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr;
+  z-index: 1;
+}
+
+.zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: white;
+  border-radius: 0;
+  font-size: clamp(15px, 4vw, 19px);
+  font-weight: bold;
+  text-shadow: 0 1px 3px #174c3e;
+  padding: 4px;
+  min-width: 0;
+  transition: background-color 0.12s ease;
+}
+
+/* 選択された1/6全体を点灯 */
+.zone.active {
+  background: #ffeb3b;
+  color: #172438;
+  text-shadow: none;
+  box-shadow:
+    inset 0 0 25px rgba(255,255,255,0.65),
+    inset 0 0 0 3px #fff7a0;
+}
+
+/* コートライン */
+.lines {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.line {
+  position: absolute;
+  background: white;
+}
+
+/* ダブルスサイドライン */
+.outer-left {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+}
+
+.outer-right {
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+}
+
+/* シングルスサイドライン */
+.single-left {
+  left: 7.5%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+}
+
+.single-right {
+  right: 7.5%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+}
+
+/* センターライン */
+.center-line {
+  left: 50%;
+  top: 29.5%;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-1px);
+}
+
+/* ショートサービスライン */
+.short-service {
+  left: 0;
+  right: 0;
+  top: 29.5%;
+  height: 2px;
+}
+
+/* ダブルスロングサービスライン */
+.long-service {
+  left: 0;
+  right: 0;
+  bottom: 11.3%;
+  height: 2px;
+}
+
+.legend {
+  max-width: 440px;
+  margin: 15px auto 0;
+  color: #c4d1df;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.instructions {
+  margin: 18px auto 0;
+  max-width: 440px;
+  color: #aebed0;
+  font-size: 12px;
+  line-height: 1.8;
+}
 </style>
 </head>
+
 <body>
-<main class="app">
-  <h1>バドミントン・フットワーク</h1>
-  <p class="sub">光ったエリアへ素早く動こう！</p>
 
-  <section class="court-wrap" aria-label="相手コート6エリア">
-    <p class="court-label">相手側コート</p>
-    <div class="net"></div>
-    <div class="court" id="court">
-      <div class="zone" data-zone="0">① 左・前<small>FRONT LEFT</small></div>
-      <div class="zone" data-zone="1">② 右・前<small>FRONT RIGHT</small></div>
-      <div class="zone" data-zone="2">③ 左・中央<small>MIDDLE LEFT</small></div>
-      <div class="zone" data-zone="3">④ 右・中央<small>MIDDLE RIGHT</small></div>
-      <div class="zone" data-zone="4">⑤ 左・後ろ<small>BACK LEFT</small></div>
-      <div class="zone" data-zone="5">⑥ 右・後ろ<small>BACK RIGHT</small></div>
-    </div>
-    <p class="player">↑ ネット　／　あなたの立ち位置は手前側 ↓</p>
-  </section>
+<h1>バドミントン フットワークトレーナー</h1>
+<div class="description">
+光ったエリアへ素早く移動しよう！
+</div>
 
-  <div class="status" id="status" aria-live="polite">準備OK</div>
-  <div class="timer" id="timer">経過時間：00:00</div>
+<div class="controls">
 
-  <div class="controls">
-    <button class="primary" id="start">スタート</button>
-    <button id="stop" disabled>ストップ</button>
-  </div>
-  <div class="settings">
-    <label for="interval">点灯間隔</label>
+  <div class="control-row">
+    <label for="interval">切替時間</label>
     <select id="interval">
+      <option value="0.5">0.5秒</option>
       <option value="1">1秒</option>
-      <option value="2">2秒</option>
-      <option value="3" selected>3秒</option>
+      <option value="1.5">1.5秒</option>
+      <option value="2" selected>2秒</option>
+      <option value="2.5">2.5秒</option>
+      <option value="3">3秒</option>
+      <option value="3.5">3.5秒</option>
       <option value="4">4秒</option>
+      <option value="4.5">4.5秒</option>
       <option value="5">5秒</option>
     </select>
   </div>
-  <p class="hint">スタートすると6カ所のどこかがランダムに点灯します。<br>同じ場所が連続しないようにしています。</p>
-</main>
-<script>
-(() => {
-  const zones = [...document.querySelectorAll('.zone')];
-  const status = document.getElementById('status');
-  const timerLabel = document.getElementById('timer');
-  const startButton = document.getElementById('start');
-  const stopButton = document.getElementById('stop');
-  const intervalSelect = document.getElementById('interval');
-  let intervalId = null, clockId = null, previous = -1, startedAt = 0, elapsedBefore = 0;
 
-  function chooseZone() {
-    let next;
-    do { next = Math.floor(Math.random() * zones.length); } while (next === previous);
-    zones.forEach((zone, i) => zone.classList.toggle('active', i === next));
-    previous = next;
-    status.textContent = `エリア ${next + 1}！`;
+  <div class="control-row">
+    <button id="start">スタート</button>
+    <button id="stop">ストップ</button>
+    <button id="reset">リセット</button>
+  </div>
+
+  <div class="status" id="status">
+    スタートを押してください
+  </div>
+
+  <div id="timer">00</div>
+</div>
+
+<div class="court-area" id="courtArea">
+
+  <div class="net-label">ネット側</div>
+
+  <div class="court" id="court">
+
+    <div class="zones">
+
+      <button class="zone" data-id="0">左・前</button>
+      <button class="zone" data-id="1">右・前</button>
+
+      <button class="zone" data-id="2">左・中</button>
+      <button class="zone" data-id="3">右・中</button>
+
+      <button class="zone" data-id="4">左・後</button>
+      <button class="zone" data-id="5">右・後</button>
+
+    </div>
+
+    <div class="lines">
+      <div class="line outer-left"></div>
+      <div class="line outer-right"></div>
+      <div class="line single-left"></div>
+      <div class="line single-right"></div>
+      <div class="line center-line"></div>
+      <div class="line short-service"></div>
+      <div class="line long-service"></div>
+    </div>
+
+  </div>
+
+  <div class="baseline-label">
+    後方・バックバウンダリーライン側
+  </div>
+
+</div>
+
+<div class="legend">
+  左右2列 × 前・中・後の3段、合計6エリア<br>
+  黄色く光ったエリア全体が移動目標です。
+</div>
+
+<div class="instructions">
+  光ったエリアへ素早く移動してください。<br>
+  次の場所が点灯すると前の場所は消えます。<br>
+  ストップで一時停止、リセットで初期状態に戻ります。
+</div>
+
+<script>
+const zones = Array.from(
+  document.querySelectorAll(".zone")
+);
+
+const intervalSelect =
+  document.getElementById("interval");
+
+const startButton =
+  document.getElementById("start");
+
+const stopButton =
+  document.getElementById("stop");
+
+const resetButton =
+  document.getElementById("reset");
+
+const statusText =
+  document.getElementById("status");
+
+const timerText =
+  document.getElementById("timer");
+
+const courtArea =
+  document.getElementById("courtArea");
+
+let intervalId = null;
+let currentZone = -1;
+let running = false;
+let count = 0;
+
+function showTarget() {
+  let next;
+
+  do {
+    next = Math.floor(Math.random() * 6);
+  } while (next === currentZone);
+
+  currentZone = next;
+
+  zones.forEach((zone, index) => {
+    zone.classList.toggle(
+      "active",
+      index === currentZone
+    );
+  });
+
+  count++;
+
+  timerText.textContent =
+    String(count).padStart(2, "0");
+}
+
+function startTraining() {
+  if (running) return;
+
+  running = true;
+
+  // コート全体が画面の中央に来るように移動
+  courtArea.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+
+  statusText.textContent = "トレーニング中";
+
+  showTarget();
+
+  intervalId = setInterval(
+    showTarget,
+    Number(intervalSelect.value) * 1000
+  );
+}
+
+function stopTraining() {
+  if (!running) return;
+
+  clearInterval(intervalId);
+  intervalId = null;
+  running = false;
+
+  statusText.textContent = "一時停止中";
+}
+
+function resetTraining() {
+  clearInterval(intervalId);
+  intervalId = null;
+
+  running = false;
+  currentZone = -1;
+  count = 0;
+
+  zones.forEach(zone => {
+    zone.classList.remove("active");
+  });
+
+  timerText.textContent = "00";
+
+  statusText.textContent =
+    "スタートを押してください";
+}
+
+startButton.addEventListener(
+  "click",
+  startTraining
+);
+
+stopButton.addEventListener(
+  "click",
+  stopTraining
+);
+
+resetButton.addEventListener(
+  "click",
+  resetTraining
+);
+
+intervalSelect.addEventListener("change", () => {
+  if (running) {
+    clearInterval(intervalId);
+
+    intervalId = setInterval(
+      showTarget,
+      Number(intervalSelect.value) * 1000
+    );
   }
-  function formatTime(ms) {
-    const total = Math.floor(ms / 1000);
-    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-  }
-  function updateClock() {
-    timerLabel.textContent = `経過時間：${formatTime(elapsedBefore + (Date.now() - startedAt))}`;
-  }
-  function start() {
-    if (intervalId !== null) return;
-    startedAt = Date.now();
-    startButton.disabled = true;
-    stopButton.disabled = false;
-    intervalSelect.disabled = true;
-    chooseZone();
-    intervalId = setInterval(chooseZone, Number(intervalSelect.value) * 1000);
-    clockId = setInterval(updateClock, 200);
-  }
-  function stop() {
-    if (intervalId === null) return;
-    clearInterval(intervalId); clearInterval(clockId);
-    intervalId = null; clockId = null;
-    elapsedBefore += Date.now() - startedAt;
-    zones.forEach(zone => zone.classList.remove('active'));
-    status.textContent = '一時停止';
-    updateClock();
-    startButton.disabled = false;
-    stopButton.disabled = true;
-    intervalSelect.disabled = false;
-  }
-  startButton.addEventListener('click', start);
-  stopButton.addEventListener('click', stop);
-})();
+});
 </script>
+
 </body>
 </html>
